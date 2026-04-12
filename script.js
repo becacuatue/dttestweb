@@ -44,7 +44,7 @@ const firebaseConfig = {
     const searchInput = document.getElementById("search");
     const noResult = document.getElementById("noResult");
     const pagination = document.getElementById("pagination");
-
+    const isProductPage = tagBar && productList;
     let allTags = [];
     let activeTag = null;
     let currentPage = 1;
@@ -82,12 +82,12 @@ const firebaseConfig = {
         });
     }
     window.selectTag = function (tag) {
+        if(!tagBar) return;
         activeTag = tag == activeTag ? null : tag;
         currentPage = 1;
         renderTags();
         renderProducts();
     };
-
 
     function getFilteredProducts() {
         const keyword = searchInput.value.trim().toLowerCase();
@@ -106,6 +106,7 @@ const firebaseConfig = {
     }
 
     function renderProducts() {
+        if(!productList) return;
         let filtered = getFilteredProducts();
         console.log(filtered);
         productList.innerHTML = "";
@@ -142,6 +143,7 @@ const firebaseConfig = {
         renderPagination(totalPages);
     }
     function renderPagination(totalPages) {
+        if(!pagination) return;
         pagination.innerHTML = "";
         let initPage = 4 + 4*(Math.floor(currentPage/4));
         if (initPage > totalPages){
@@ -183,8 +185,9 @@ const firebaseConfig = {
 
 
     document.addEventListener("DOMContentLoaded", () => {
+
         const brandSelectElement = document.getElementById("brand");
-        const searchInput = document.getElementById("searchInput");
+        const searchInput = document.getElementById("search");
 
         if (brandSelectElement) {
             brandSelectElement.addEventListener("change", () => {
@@ -200,18 +203,22 @@ const firebaseConfig = {
                 renderProducts();
             });
         }
+
     });
 
+    if(isProductPage){
+
     loadProducts().then(() => {
+
         allTags = [...new Set(products.flatMap(p => p.tags))];
-        console.log("Dữ liệu đã tải xong:", products.length, "sản phẩm.");
-        console.log("Danh sách Tags:", allTags);
-        console.log("Danh sách Tags:", brandInput());
-        brandInput();
+
         renderBrand();
         renderTags();
         renderProducts();
+
     });
+
+}
     window.viewProductDetail = function (productId) {
         console.log("view product", productId);
 

@@ -18,20 +18,55 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
-    <!--header-->
-    <header class="header">
-        <div class="main-content">
-            <!--logo-->
-            <h1 class="logo"><a href ="index.html"> DT <i class="fa-sharp fa-solid fa-globe fa-spin fa-sm "></i>RDER.</a></h1>
-            <!--navigation-->
-            <nav class="nav" >
-                <a href="index.html" class="">HOME</a>
-                <a href="yourcart.html" class="">GIỎ HÀNG</a>
-              
-            </nav>
-        </div>
-    </header>
-    <hr>
+<header class="header">
+    <div class="main-content header-wrapper">
+        <h1 class="logo">
+            <a href="index.html"> DT <i class="fa-sharp fa-solid fa-globe fa-spin"></i> RDER.</a>
+        </h1>
+        
+        <nav class="nav">
+            <a href="index.html" class="nav-link">HOME</a>
+            <a href="yourcart.html" class="nav-link">GIỎ HÀNG</a>
+            <a id="loginNav" class="nav-link auth-nav">LOGIN</a>
+            <a id="registerNav" style="cursor:pointer"></a>
+
+            <div id="profileBox" class="user-profile" style="display:none;">
+                <div class="avatar-container">
+                    <img id="userAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Avatar" class="avatar">
+                    <ul class="dropdown-menu">
+                        <li class="user-info">
+                            <strong id="displayNameDisplay">Người dùng</strong>
+                            <span id="userEmailDisplay"></span>
+                        </li>
+                        <hr>
+                        <li><a href="yourcart.html"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng</a></li>
+                        <li><a href="orders.html"><i class="fa-solid fa-box"></i> Đơn hàng</a></li>
+                        <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> Cài đặt</a></li>
+                        <hr>
+                        <li><a id="logoutBtn" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<hr>
+
+<div id="authPopup" class="auth-popup">
+    <div class="auth-container">
+        <span id="closeAuthBtn" class="close-btn">&times;</span>
+        
+        <h2 id="authTitle">Đăng nhập</h2>
+        <input id="authEmail" type="email" placeholder="Email của bạn">
+        <input id="authPass" type="password" placeholder="Mật khẩu">
+        <button id="authSubmit">Đăng nhập</button>
+        
+        <p id="switchText"> 
+            Chưa có tài khoản? <a href="#" id="switchModeBtn">Đăng ký ngay</a>
+        </p>
+    </div>
+</div>
 <!--=============================================================================================================================category=========================-->
 <!--===================================================================================================================product box==================================-->
         <div class="searchAndTag">
@@ -40,7 +75,6 @@
             <div class="searchAndBrand">
                     <!-- brand -->
                 <select class="button" id="brand" style="margin-left:0px;margin-right:10px;">
-                        <option value="" selected disabled>Chọn Thương Hiệu</option>
                         <option value="" >Tất Cả</option>
                 </select>
                     <!-- SEARCH -->
@@ -59,18 +93,32 @@
 
 <!--================================================================================================================================================footer============-->
     <footer class="footer_main">
-        <h1>DT <i class="fa-sharp fa-solid fa-globe fa-spin fa-spin fa-sm"></i>RDER</h1>
+    <div class="footer-container">
+        <div class="footer-brand">
+            <h1 class="logo-footer">DT <i class="fa-sharp fa-solid fa-globe fa-spin"></i> RDER</h1>
+            <p class="slogan">Quality over quantity.</p>
+        </div>
+        
         <div class="contact_box">
-            <h2>CONTACT LIST:</h2>
+            <h3>CONTACT LIST</h3>
             <ul>
-                <li>Tele/ZALO : 0335038618</li>
-                <li>Tham gia group sale : <a href="https://zalo.me/g/ftizzk959">https://zalo.me/g/ftizzk959</a></li>
-                <li>Tiktok : <a href="https://www.tiktok.com/@dthighend">https://www.tiktok.com/@dthighend</a></li>
-                <li>Instagram : <a href="https://www.instagram.com/dt_order/">https://www.instagram.com/dt_order/</a></li>
+                <li><i class="fa-solid fa-phone-volume"></i> Zalo: 0335038618</li>
+                <li><i class="fa-solid fa-users"></i> <a href="https://zalo.me/g/ftizzk959">Group săn sale</a></li>
+                <li><i class="fa-brands fa-tiktok"></i> <a href="https://www.tiktok.com/@dthighend">Tiktok Shop</a></li>
+                <li><i class="fa-brands fa-instagram"></i> <a href="https://www.instagram.com/dt_order/">Instagram</a></li>
             </ul>
         </div>
-        <img src="img/kGSCdc_qrcode.png" style="margin-right: 10px;">
-    </footer>
+
+        <div class="footer-qr">
+            <img src="img/kGSCdc_qrcode.png" alt="QR Code">
+            <p>Quét để liên hệ nhanh</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 DT ORDER. All rights reserved.
+    </div>
+</footer>
     <script type="module" src="script.js"></script> 
+    <script type="module" src="user.js"></script> 
 </body>
 </html>

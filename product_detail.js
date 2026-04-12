@@ -1,4 +1,24 @@
+import { auth, db } from "./firebase.js";
 
+import { 
+  onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+
+import { 
+  doc,
+  getDoc,
+  setDoc
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+let currentUser = null;
+
+onAuthStateChanged(auth,(user)=>{
+    if(user){
+        currentUser = user;
+        console.log("User:",user.email);
+    }else{
+        currentUser = null;
+    }
+});
 const product = JSON.parse(localStorage.getItem('selectedProduct'));
 console.log(product);
 let slideIndex = 0;
@@ -28,6 +48,8 @@ function showSlide(slideIndex){
   console.log(product.images[slideIndex]);
   document.getElementById('productImage').src = product.images[slideIndex];
 }
+document.getElementById("next").addEventListener("click", next);
+document.getElementById("prev").addEventListener("click", prev);
 function next(){
   index++;
   slideIndex = index - ((product.images).length)*(Math.floor(index/((product.images).length))); 
@@ -47,43 +69,68 @@ function prev(){
    console.log(index);
 }
 /**=================================================================================addtocart======================== */
-function addToCart() {
-    const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct"));
-    if (!selectedProduct) {
-        alert("Không tìm thấy thông tin sản phẩm!");
+document.getElementById("addCartBtn").addEventListener("click", addToCart);
+function getCartKey(){
+
+    if(auth.currentUser){
+        return "cart_" + auth.currentUser.uid;
+    }
+
+    return "cart_guest";
+}
+async function addToCart(){
+
+    if(!currentUser){
+        alert("Vui lòng đăng nhập trước!");
         return;
     }
 
-    // Lấy size
+    const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct"));
+
+    if(!selectedProduct){
+        alert("Không tìm thấy sản phẩm!");
+        return;
+    }
+
     const sizeSelect = document.querySelectorAll(".button")[0];
     const selectedSize = sizeSelect.value;
 
-    if (selectedSize === "Chọn Size") {
+    if(selectedSize === "Chọn Size"){
         alert("Vui lòng chọn size!");
         return;
     }
+
     const quantitySelect = document.querySelectorAll(".button")[1];
     let quantity = quantitySelect.value === "Số Lượng" ? 1 : parseInt(quantitySelect.value);
-    let cart = JSON.parse(localStorage.getItem("cart")) || [];
-    const existed = cart.find(
-        item => item.id === selectedProduct.id && item.size === selectedSize
-    );
 
-    if (existed) {
-        existed.quantity += quantity;
-    } else {
-        cart.push({
-            id: selectedProduct.id,
-            brand: selectedProduct.brand,
-            name: selectedProduct.name,
-            img: selectedProduct.images[0],
-            price: selectedProduct.price,
-            size: selectedSize,
-            quantity: quantity
+    const cartId = selectedProduct.id + "_" + selectedSize;
+
+    const cartRef = doc(db,"users",currentUser.uid,"cart",cartId);
+
+    const cartSnap = await getDoc(cartRef);
+
+    if(cartSnap.exists()){
+
+        let oldData = cartSnap.data();
+
+        await setDoc(cartRef,{
+            ...oldData,
+            quantity: oldData.quantity + quantity
         });
-    }
 
-    localStorage.setItem("cart", JSON.stringify(cart));
+    }else{
+
+        await setDoc(cartRef,{
+            id:selectedProduct.id,
+            brand:selectedProduct.brand,
+            name:selectedProduct.name,
+            img:selectedProduct.images[0],
+            price:selectedProduct.price,
+            size:selectedSize,
+            quantity:quantity
+        });
+
+    }
 
     alert("Đã thêm vào giỏ hàng!");
 }

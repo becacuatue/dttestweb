@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+    <meta charset="UTF-8">
+    <meta name="description" content="DT ORDER - Shop chuyên order và bán sẵn giày dép, quần áo chất lượng cao. Kiểm tra kỹ từng sản phẩm, liên hệ mua hàng qua Tele/Zalo 0335038618.">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DT ORDER</title>
+    <!-- embeded font-->
+    <link rel="icon" href="img/logo.png" type="image/png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display&family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Momo+Trust+Display&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+    <div class="main-content header-wrapper">
+        <h1 class="logo">
+            <a href="index.html"> DT <i class="fa-sharp fa-solid fa-globe fa-spin"></i> RDER.</a>
+        </h1>
+        
+        <nav class="nav">
+            <a href="index.html" class="nav-link">HOME</a>
+            <a href="yourcart.html" class="nav-link">GIỎ HÀNG</a>
+            <a id="loginNav" class="nav-link auth-nav">LOGIN</a>
+            <a id="registerNav" style="cursor:pointer"></a>
+
+            <div id="profileBox" class="user-profile" style="display:none;">
+                <div class="avatar-container">
+                    <img id="userAvatar" src="https://cdn-icons-png.flaticon.com/512/149/149071.png" alt="Avatar" class="avatar">
+                    <ul class="dropdown-menu">
+                        <li class="user-info">
+                            <strong id="displayNameDisplay">Người dùng</strong>
+                            <span id="userEmailDisplay"></span>
+                        </li>
+                        <hr>
+                        <li><a href="yourcart.html"><i class="fa-solid fa-cart-shopping"></i> Giỏ hàng</a></li>
+                        <li><a href="orders.html"><i class="fa-solid fa-box"></i> Đơn hàng</a></li>
+                        <li><a href="profile.html"><i class="fa-solid fa-user-gear"></i> Cài đặt</a></li>
+                        <hr>
+                        <li><a id="logoutBtn" class="logout-link"><i class="fa-solid fa-right-from-bracket"></i> Đăng xuất</a></li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </div>
+</header>
+
+<hr>
+<div class="order-container">
+    <h2>Đơn hàng của tôi</h2>
+    <div id="myOrders"></div>
+</div>
+ <footer class="footer_main">
+    <div class="footer-container">
+        <div class="footer-brand">
+            <h1 class="logo-footer">DT <i class="fa-sharp fa-solid fa-globe fa-spin"></i> RDER</h1>
+            <p class="slogan">Quality over quantity.</p>
+        </div>
+        
+        <div class="contact_box">
+            <h3>CONTACT LIST</h3>
+            <ul>
+                <li><i class="fa-solid fa-phone-volume"></i> Zalo: 0335038618</li>
+                <li><i class="fa-solid fa-users"></i> <a href="https://zalo.me/g/ftizzk959">Group săn sale</a></li>
+                <li><i class="fa-brands fa-tiktok"></i> <a href="https://www.tiktok.com/@dthighend">Tiktok Shop</a></li>
+                <li><i class="fa-brands fa-instagram"></i> <a href="https://www.instagram.com/dt_order/">Instagram</a></li>
+            </ul>
+        </div>
+
+        <div class="footer-qr">
+            <img src="img/kGSCdc_qrcode.png" alt="QR Code">
+            <p>Quét để liên hệ nhanh</p>
+        </div>
+    </div>
+    <div class="footer-bottom">
+        &copy; 2026 DT ORDER. All rights reserved.
+    </div>
+</footer>
+    <script type="module" src="orders.js"></script> 
+</body>
+</html>
