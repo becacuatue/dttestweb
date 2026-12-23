@@ -1,18 +1,11 @@
-/* ================= FIREBASE ================= */
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
+import { db } from "./firebase.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBdEuAqxHxHaxE3lTCEOwH2YO8L2Jg4hlY",
-  authDomain: "dtorder-19c91.firebaseapp.com",
-  projectId: "dtorder-19c91",
-  storageBucket: "dtorder-19c91.appspot.com",
-  messagingSenderId: "499125096462",
-  appId: "1:499125096462:web:5fc0f37019e018fd57ac5f"
-};
-
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
+import {
+    collection,
+    getDocs,
+    query,
+    where
+} from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
 
 /* ================= GET SELECTED PRODUCT ================= */
 const selectedProduct = JSON.parse(localStorage.getItem("selectedProduct"));

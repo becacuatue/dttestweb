@@ -6,6 +6,10 @@ import {
   query,
   orderBy
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyBdEuAqxHxHaxE3lTCEOwH2YO8L2Jg4hlY",
@@ -16,26 +20,42 @@ const firebaseConfig = {
   appId: "1:499125096462:web:5fc0f37019e018fd57ac5f"
 };
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    let products = [];
-    let selectedValue = null;
-    async function loadProducts() {
-    const q = query(
-        collection(db, "products"),
-        orderBy("createdAt", "desc")
-    );
 
-    const snapshot = await getDocs(q);
-    snapshot.forEach(doc => {
-        products.push({
-        _fid: doc.id,
-        ...doc.data()
-        });
+const app = initializeApp(firebaseConfig);
+initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider("6Lc5I0cuAAAAAKKoWmfBBnebVOp1fhLMEWlKXXzB"),
+  isTokenAutoRefreshEnabled: true
+});
+
+
+const db = getFirestore(app);
+
+let products = [];
+let selectedValue = null;
+
+async function loadProducts() {
+  const q = query(
+    collection(db, "products"),
+    orderBy("createdAt", "desc")
+  );
+
+  const snapshot = await getDocs(q);
+  products = []; // Reset mảng để tránh bị nhân đôi khi gọi lại loadProducts()
+
+  snapshot.forEach(doc => {
+    const data = doc.data();
+
+    products.push({
+      _fid: doc.id,
+      ...data,
+      tags: Array.isArray(data.tags)
+        ? data.tags.map(t => t.trim().toLowerCase())
+        : []
     });
+  });
 
-    console.log(products);
-    }
+  console.log(products);
+}
 
 
 
@@ -44,6 +64,7 @@ const firebaseConfig = {
     const searchInput = document.getElementById("search");
     const noResult = document.getElementById("noResult");
     const pagination = document.getElementById("pagination");
+    let isSaleMode = false;
     const isProductPage = tagBar && productList;
     let allTags = [];
     let activeTag = null;
@@ -81,20 +102,20 @@ const firebaseConfig = {
             selectElement.appendChild(optionElement);
         });
     }
-    window.selectTag = function (tag) {
-        if(!tagBar) return;
-        activeTag = tag == activeTag ? null : tag;
-        currentPage = 1;
-        renderTags();
-        renderProducts();
-    };
-
     function getFilteredProducts() {
-        const keyword = searchInput.value.trim().toLowerCase();
+        const keyword = searchInput?.value?.trim().toLowerCase() || "";
 
         return products.filter(p =>
+
+            (isSaleMode
+                ? p.tags?.includes("sale")
+                : !p.tags?.includes("sale")
+            ) &&
+
             (activeTag ? p.tags?.includes(activeTag) : true) &&
+
             (keyword ? p.name?.toLowerCase().includes(keyword) : true) &&
+
             (
                 selectedValue
                     ? Array.isArray(p.brand)
@@ -104,11 +125,61 @@ const firebaseConfig = {
             )
         );
     }
+    function renderSaleSlide() {
+        const slide = document.getElementById("saleSlide");
+        if (!slide) return;
+        if (currentPage !== 1 || isSaleMode) {
+            slide.style.display = "none";
+            return;
+        }
 
+        slide.style.display = "flex";
+
+        const saleProducts = products.filter(p => p.tags?.includes("sale"));
+
+        let html = "";
+
+        saleProducts.slice(0, 10).forEach(p => {
+            const formattedPrice = Number(p.price).toLocaleString('vi-VN');
+            html += `
+            <div class="product" onclick="viewProductDetail(${p.id})">
+                <img src="${p.images?.[0] || ''}">
+                <p style="font-size:60%"><b>#</b> ${p.tags?.join(", ") || ""}</p>
+                <p style="font-size:60%"><b>brand:</b> ${p.brand || ""}</p>
+                <h3>${p.name}</h3>
+                <p style="font-family: 'Momo Trust Display', sans-serif">
+                    ${formattedPrice}₫
+                </p>
+            </div>
+            
+            `;
+        });
+
+        slide.innerHTML = html;
+    }
+    function autoSlide() {
+        const slide = document.getElementById("saleSlide");
+        if (!slide) return;
+        if (slide.style.display === "none") return;
+        let scroll = 0;
+
+        setInterval(() => {
+            scroll += 220;
+
+            if (scroll >= slide.scrollWidth - slide.clientWidth) {
+                scroll = 0;
+            }
+
+            slide.scrollTo({
+                left: scroll,
+                behavior: "smooth"
+            });
+        }, 3000);
+    }
     function renderProducts() {
-        if(!productList) return;
+        if (!productList) return;
+
         let filtered = getFilteredProducts();
-        console.log(filtered);
         productList.innerHTML = "";
 
         if (filtered.length === 0) {
@@ -120,74 +191,152 @@ const firebaseConfig = {
         }
 
         let totalPages = Math.ceil(filtered.length / perPage);
-
         if (currentPage > totalPages) currentPage = totalPages;
 
         const start = (currentPage - 1) * perPage;
-        const end = start + perPage;
+        const pageItems = filtered.slice(start, start + perPage);
 
-        const pageItems = filtered.slice(start, end);
+        let html = "";
+
         pageItems.forEach(p => {
             const formattedPrice = Number(p.price).toLocaleString('vi-VN');
-            productList.innerHTML += `
-                <div class="product" onclick="viewProductDetail(${p.id})">
-                    <img src="${p.images[0]}">
-                    <p style="font-style: italic;font-size: 60%;"><b>tags:</b> #${p.tags.join(", ")}</p>
-                    <p style="font-style: italic;font-size: 60%;"><b>brand: </b>${p.brand}${p.id}</p>
-                    <h3>${p.name}</h3>
-                    <p style="font-family: "Momo Trust Display", sans-serif">${formattedPrice}₫</p>
-                    </div>
-                `;
+
+            html += `
+            <div class="product" onclick="viewProductDetail(${p.id})">
+                <img src="${p.images?.[0] || ''}">
+                <p style="font-size:60%"><b>#</b> ${p.tags?.join(", ") || ""}</p>
+                <p style="font-size:60%"><b>brand:</b> ${p.brand || ""}</p>
+                <h3>${p.name}</h3>
+                <p style="font-family: 'Momo Trust Display', sans-serif">
+                    ${formattedPrice}₫
+                </p>
+            </div>
+            `;
         });
 
+        productList.innerHTML = html;
+
         renderPagination(totalPages);
+        renderSaleSlide();
     }
-    function renderPagination(totalPages) {
-        if(!pagination) return;
-        pagination.innerHTML = "";
-        let initPage = 4 + 4*(Math.floor(currentPage/4));
-        if (initPage > totalPages){
-            initPage = totalPages;
-        }
-        if (currentPage <4){
-            for (let i = 1 ; i <= initPage; i++) {
-                pagination.innerHTML += `
-                    <button class="page-btn ${i === currentPage ? "active" : ""}" onclick="goPage(${i})">
-                        ${i}
-                    </button>
-                `;
-            }
-        } else{if(currentPage >= 4 && currentPage < totalPages){
-                console.log(initPage);
-                for (let i = initPage - 5 ; i <= initPage; i++) {
-                    pagination.innerHTML += `
-                        <button class="page-btn ${i === currentPage ? "active" : ""}" onclick="goPage(${i})">
-                            ${i}
-                        </button>
-                    `;
-                }
-            }if(currentPage == totalPages ){
-                for (let i = totalPages -5 ; i <= totalPages; i++) {
-                    pagination.innerHTML += `
-                        <button class="page-btn ${i === currentPage ? "active" : ""}" onclick="goPage(${i})">
-                            ${i}
-                        </button>
-                    `;
-                }
-            }
-        }
+    
+function renderPagination(totalPages) {
+    if (!pagination) return;
+
+    pagination.innerHTML = "";
+    if (totalPages <= 1) return;
+
+    currentPage = Math.max(1, Math.min(currentPage, totalPages));
+
+    const buttons = [];
+
+    function addPage(page) {
+        buttons.push(`
+            <button
+                class="page-btn ${page === currentPage ? "active" : ""}"
+                onclick="goPage(${page})"
+                ${page === currentPage ? 'aria-current="page"' : ''}
+            >
+                ${page}
+            </button>
+        `);
     }
+
+    buttons.push(`
+        <button
+            class="page-btn page-arrow"
+            onclick="goPage(${currentPage - 1})"
+            ${currentPage === 1 ? "disabled" : ""}
+            aria-label="Trang trước"
+        >
+            &laquo;
+        </button>
+    `);
+    if (totalPages <= 7) {
+        for (let i = 1; i <= totalPages; i++) {
+            addPage(i);
+        }
+    } else {
+        addPage(1);
+
+        // Dấu ...
+        if (currentPage > 4) {
+            buttons.push(`<span class="page-dots">...</span>`);
+        }
+
+        let start = Math.max(2, currentPage - 1);
+        let end = Math.min(totalPages - 1, currentPage + 1);
+
+        if (currentPage <= 4) {
+            start = 2;
+            end = 5;
+        }
+
+        if (currentPage >= totalPages - 3) {
+            start = totalPages - 4;
+            end = totalPages - 1;
+        }
+
+        for (let i = start; i <= end; i++) {
+            addPage(i);
+        }
+        if (currentPage < totalPages - 3) {
+            buttons.push(`<span class="page-dots">...</span>`);
+        }
+
+        addPage(totalPages);
+    }
+
+    buttons.push(`
+        <button
+            class="page-btn page-arrow"
+            onclick="goPage(${currentPage + 1})"
+            ${currentPage === totalPages ? "disabled" : ""}
+            aria-label="Trang tiếp theo"
+        >
+            &raquo;
+        </button>
+    `);
+
+    pagination.innerHTML = buttons.join("");
+}
+
 
     window.goPage = function (page) {
         currentPage = page;
         renderProducts();
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
     };
+    window.goToSaleMode = function () {
+        isSaleMode = true;
+        currentPage = 1;
+
+        window.scrollTo({ top: 0, behavior: "smooth" });
+
+        renderProducts();
+    };
+    window.selectTag = function (tag) {
+        if (!tagBar) return;
+
+        activeTag = tag === activeTag ? null : tag;
+        currentPage = 1;
+
+        renderTags();
+        renderProducts();
+    };
+    function exitSaleMode() {
+        isSaleMode = false;
+        currentPage = 1;
+        renderProducts();
+    }
 
 
     document.addEventListener("DOMContentLoaded", () => {
 
         const brandSelectElement = document.getElementById("brand");
-        const searchInput = document.getElementById("search");
 
         if (brandSelectElement) {
             brandSelectElement.addEventListener("change", () => {
@@ -205,20 +354,17 @@ const firebaseConfig = {
         }
 
     });
+    if (isProductPage) {
+        loadProducts().then(() => {
 
-    if(isProductPage){
+            allTags = [...new Set(products.flatMap(p => p.tags))];
 
-    loadProducts().then(() => {
-
-        allTags = [...new Set(products.flatMap(p => p.tags))];
-
-        renderBrand();
-        renderTags();
-        renderProducts();
-
-    });
-
-}
+            renderBrand();
+            renderTags();
+            renderProducts();
+            setTimeout(autoSlide, 300);
+        });
+    }
     window.viewProductDetail = function (productId) {
         console.log("view product", productId);
 

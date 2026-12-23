@@ -1,18 +1,11 @@
+import { db } from "./firebase.js";
 
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-app.js";
-import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.10.0/firebase-firestore.js";
+import {
+    collection,
+    getDocs
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
 
-const firebaseConfig = {
-  apiKey: "AIzaSyBdEuAqxHxHaxE3lTCEOwH2YO8L2Jg4hlY",
-  authDomain: "dtorder-19c91.firebaseapp.com",
-  projectId: "dtorder-19c91",
-  storageBucket: "dtorder-19c91.appspot.com",
-  messagingSenderId: "499125096462",
-  appId: "1:499125096462:web:5fc0f37019e018fd57ac5f"
-};
 let allProducts = [];
-const app = initializeApp(firebaseConfig);
-const db = getFirestore(app);
     async function loadProducts() {
     try {
         allProducts = []; 
@@ -32,7 +25,6 @@ const db = getFirestore(app);
         console.error("Lỗi khi tải sản phẩm:", err);
     }
     }
-
 async function renderRelatedProducts() {
 
     const currentProduct = JSON.parse(localStorage.getItem("selectedProduct"));

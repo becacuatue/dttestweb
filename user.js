@@ -8,7 +8,7 @@ import {
     signOut
 } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-// ---------------- DOM Elements ----------------
+
 const authPopup = document.getElementById("authPopup");
 const closeAuthBtn = document.getElementById("closeAuthBtn");
 const authTitle = document.getElementById("authTitle");
@@ -32,23 +32,22 @@ registerNav.addEventListener("click",()=>openPopup("register"))
 if(logoutBtn){
 logoutBtn.addEventListener("click",()=>signOut(auth))
 }
-// ---------------- XỬ LÝ POPUP VÀ GIAO DIỆN ----------------
 let authMode;
-// 1. Mở popup đăng nhập/đăng ký
+
 function openPopup(mode) {
     authMode = mode;
     updatePopupUI();
     authPopup.classList.add("active");
 }
 
-// 2. Đóng popup
+
 function closePopup() {
     authPopup.classList.remove("active");
     document.getElementById("authEmail").value = "";
     document.getElementById("authPass").value = "";
 }
 
-// 3. Cập nhật giao diện Popup (Login hay Register)
+
 function updatePopupUI() {
     if(authMode === "login"){
         authTitle.innerText = "Đăng nhập";
@@ -60,7 +59,7 @@ function updatePopupUI() {
         switchText.innerHTML = 'Đã có tài khoản? <a href="#" id="switchModeBtn">Đăng nhập</a>';
     }
     
-    // Gắn lại sự kiện cho thẻ <a> vừa được tạo lại bằng innerHTML
+
     document.getElementById("switchModeBtn").addEventListener("click", (e) => {
         e.preventDefault();
         authMode = (authMode === "login") ? "register" : "login";
@@ -68,14 +67,11 @@ function updatePopupUI() {
     });
 }
 
-// Gắn sự kiện mở/đóng popup
 loginNav.addEventListener("click", () => openPopup("login"));
 registerNav.addEventListener("click", () => openPopup("register"));
 closeAuthBtn.addEventListener("click", closePopup);
 
-// ---------------- XỬ LÝ XÁC THỰC (FIREBASE) ----------------
 
-// Nút submit của form
 authSubmit.addEventListener("click", async () => {
     const email = document.getElementById("authEmail").value;
     const password = document.getElementById("authPass").value;
@@ -95,7 +91,7 @@ authSubmit.addEventListener("click", async () => {
             console.log("Registered:", userCredential.user);
             alert("Đăng ký thành công!");
         }
-        closePopup(); // Đóng popup sau khi thành công
+        closePopup(); 
     } catch(error) {
         alert("Lỗi: " + error.message);
     }
@@ -109,9 +105,6 @@ logoutBtn.addEventListener("click", () => {
         console.error("Lỗi đăng xuất:", error);
     });
 });
-
-// ---------------- LẮNG NGHE TRẠNG THÁI ĐĂNG NHẬP ----------------
-// Đây là phần giúp giữ trạng thái và hiển thị tên người dùng
 onAuthStateChanged(auth, (user) => {
 
     if (user) {

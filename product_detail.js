@@ -19,55 +19,160 @@ onAuthStateChanged(auth,(user)=>{
         currentUser = null;
     }
 });
+
 const product = JSON.parse(localStorage.getItem('selectedProduct'));
-console.log(product);
-let slideIndex = 0;
-let index = 0;
-let detailImg2 = product.images[1];
-let detailImg3 = product.images[2];
-let detailImg4 = product.images[3];
-let detailImg5 = product.images[4];
-let size = [];
-size = product.size;
-size.forEach(sizes => {
-  const newop = document.createElement("option");
-  newop.textContent = sizes;
-  document.getElementById('size').append(newop);
-})
-const formattedPrice = Number(product.price).toLocaleString('vi-VN');
-        document.getElementById('productDes').innerText = product.des;
-        document.getElementById('productTag').innerText = product.tags;
-        document.getElementById('productName').innerText = product.brand + ': ' + product.name; 
-        document.getElementById('productPrice').innerText = formattedPrice + '₫';
-        document.getElementById('productImage').src = product.images[0];
-        document.getElementById('detailImg2').src = detailImg2;   
-        document.getElementById('detailImg3').src = detailImg3;  
-        document.getElementById('detailImg4').src = detailImg4;  
-        document.getElementById('detailImg5').src = detailImg5;
-function showSlide(slideIndex){
-  console.log(product.images[slideIndex]);
-  document.getElementById('productImage').src = product.images[slideIndex];
+
+if (!product || !Array.isArray(product.images) || product.images.length === 0) {
+    console.error("Không tìm thấy dữ liệu ảnh sản phẩm");
+    throw new Error("Product images not found");
 }
+
+const images = product.images.filter(Boolean);
+const productImage = document.getElementById('productImage');
+const sizeSelect = document.getElementById('size');
+
+let slideIndex = 0;
+let currentAnimation = null;
+let transitionId = 0;
+if (sizeSelect) {
+    sizeSelect.innerHTML = "";
+
+    (product.size || []).forEach(sizes => {
+        const option = document.createElement("option");
+        option.textContent = sizes;
+        option.value = sizes;
+        sizeSelect.append(option);
+    });
+}
+
+const formattedPrice = Number(product.price).toLocaleString('vi-VN');
+
+document.getElementById('productDes').innerText = product.des || "";
+document.getElementById('productTag').innerText =
+    Array.isArray(product.tags) ? product.tags.join(", ") : product.tags || "";
+
+document.getElementById('productName').innerText =
+    (Array.isArray(product.brand) ? product.brand.join(", ") : product.brand || "")
+    + ': ' + product.name;
+
+document.getElementById('productPrice').innerText = formattedPrice + '₫';
+
+const thumbnails = document.querySelectorAll('.small_product_img img');
+
+thumbnails.forEach((img, i) => {
+    if (images[i + 1]) {
+        img.src = images[i + 1];
+        img.style.display = "block";
+        img.onclick = () => showSlide(i + 1);
+    } else {
+        img.style.display = "none";
+    }
+});
+function updateThumbnails() {
+    thumbnails.forEach((img, i) => {
+        img.classList.toggle(
+            'thumbnail-active',
+            i + 1 === slideIndex
+        );
+    });
+}
+async function showSlide(newIndex, direction = 1) {
+    newIndex = (newIndex + images.length) % images.length;
+    if (newIndex === slideIndex) return;
+    const id = ++transitionId;
+    const nextSrc = images[newIndex];
+    const preload = new Image();
+    preload.src = nextSrc;
+
+    try {
+        await preload.decode();
+    } catch (error) {
+    }
+
+    if (id !== transitionId) return;
+    if (currentAnimation) {
+        currentAnimation.cancel();
+    }
+    currentAnimation = productImage.animate([
+        {
+            transform: 'translateX(0)',
+            opacity: 1
+        },
+        {
+            transform: `translateX(${-direction * 35}px)`,
+            opacity: 0
+        }
+    ], {
+        duration: 120,
+        easing: 'ease-in',
+        fill: 'forwards'
+    });
+
+    try {
+        await currentAnimation.finished;
+    } catch (error) {
+        return;
+    }
+    if (id !== transitionId) return;
+    slideIndex = newIndex;
+    productImage.src = nextSrc;
+    updateThumbnails();
+    currentAnimation = productImage.animate([
+        {
+            transform: `translateX(${direction * 35}px)`,
+            opacity: 0
+        },
+        {
+            transform: 'translateX(0)',
+            opacity: 1
+        }
+    ], {
+        duration: 220,
+        easing: 'ease-out',
+        fill: 'both'
+    });
+}
+
+
+function next() {
+    showSlide(slideIndex + 1, 1);
+}
+
+function prev() {
+    showSlide(slideIndex - 1, -1);
+}
+
 document.getElementById("next").addEventListener("click", next);
 document.getElementById("prev").addEventListener("click", prev);
-function next(){
-  index++;
-  slideIndex = index - ((product.images).length)*(Math.floor(index/((product.images).length))); 
-  showSlide(slideIndex)
-  console.log(index);
-}
-function prev(){
-  index -- ;
-  if(index >= 0){
-    slideIndex = index - ((product.images).length)*(Math.floor(index/((product.images).length)));
-    showSlide(slideIndex);
-  }if (index < 0){
-    index=0;
-    slideIndex = index;
-    showSlide(slideIndex);
-  }
-   console.log(index);
-}
+
+const imageContainer = document.querySelector('.large_product_img');
+
+let touchStartX = 0;
+let touchStartY = 0;
+
+imageContainer.addEventListener('touchstart', function(e) {
+    touchStartX = e.changedTouches[0].screenX;
+    touchStartY = e.changedTouches[0].screenY;
+}, { passive: true });
+
+imageContainer.addEventListener('touchend', function(e) {
+    const touchEndX = e.changedTouches[0].screenX;
+    const touchEndY = e.changedTouches[0].screenY;
+
+    const deltaX = touchEndX - touchStartX;
+    const deltaY = touchEndY - touchStartY;
+    if (Math.abs(deltaX) < 45) return;
+    if (Math.abs(deltaX) < Math.abs(deltaY)) return;
+
+    if (deltaX < 0) {
+        next();
+    } else {
+        prev();
+    }
+}, { passive: true });
+productImage.src = images[0];
+updateThumbnails();
+
 /**=================================================================================addtocart======================== */
 document.getElementById("addCartBtn").addEventListener("click", addToCart);
 function getCartKey(){
