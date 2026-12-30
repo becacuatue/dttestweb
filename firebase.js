@@ -16,8 +16,14 @@ const firebaseConfig = {
   messagingSenderId: "499125096462",
   appId: "1:499125096462:web:5fc0f37019e018fd57ac5f"
 };
-
+import {
+  initializeAppCheck,
+  ReCaptchaEnterpriseProvider
+} from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app-check.js";
 const app = initializeApp(firebaseConfig);
-
+initializeAppCheck(app, {
+  provider: new ReCaptchaEnterpriseProvider("6Lc5I0cuAAAAAKKoWmfBBnebVOp1fhLMEWlKXXzB"),
+  isTokenAutoRefreshEnabled: true
+});
 export const auth = getAuth(app);
 export const db = getFirestore(app);
